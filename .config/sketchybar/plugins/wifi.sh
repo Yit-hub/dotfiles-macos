@@ -1,8 +1,8 @@
 #!/bin/sh
 
-# Clicking the item toggles the Wi-Fi name label on/off. The state is kept in
-# a marker file so it survives script invocations (updates) and sketchybar
-# restarts. The icon stays visible either way.
+# Clicking the item toggles the connection name label on/off. The state is
+# kept in a marker file so it survives script invocations (updates) and
+# sketchybar restarts. The icon stays visible either way.
 STATE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/sketchybar"
 STATE_FILE="$STATE_DIR/wifi_label_hidden"
 
@@ -18,17 +18,37 @@ toggle)
   ;;
 esac
 
-# Get the current Wi-Fi SSID
-wifi_name=$(networksetup -listpreferredwirelessnetworks en0 | sed -n '2 p' | tr -d '\t')
+# Hardware port name backing a network interface (e.g. "USB 10/100/1000 LAN")
+hardware_port_for() {
+  networksetup -listallhardwareports | awk -v dev="$1" '
+    /^Hardware Port: / { port = substr($0, 16) }
+    /^Device: / && $2 == dev { print port; exit }
+  '
+}
 
-# If the Wi-Fi name is empty, set a default value (e.g., "No Wi-Fi")
-if [ -z "$wifi_name" ]; then
-    wifi_name="Offline"
-fi
+# The interface carrying the default route is the connection actually in use
+DEFAULT_IFACE="$(route -n get default 2>/dev/null | awk '/interface: /{print $2; exit}')"
+PORT_NAME="$(hardware_port_for "$DEFAULT_IFACE")"
 
-# Set the Wi-Fi name as the label in SketchyBar
+case "$PORT_NAME" in
+*[Ee]thernet* | *LAN*)
+  ICON="􀆪"
+  CONNECTION="Ethernet"
+  ;;
+*)
+  ICON="􀙇"
+  # Get the current Wi-Fi SSID
+  CONNECTION=$(networksetup -listpreferredwirelessnetworks en0 | sed -n '2 p' | tr -d '\t')
+  # If the Wi-Fi name is empty, set a default value (e.g., "No Wi-Fi")
+  if [ -z "$CONNECTION" ]; then
+    CONNECTION="Offline"
+  fi
+  ;;
+esac
+
+# Set the connection state in SketchyBar
 if [ -f "$STATE_FILE" ]; then
-    sketchybar --set "$NAME" label.drawing=off
+  sketchybar --set "$NAME" icon="$ICON" label.drawing=off
 else
-    sketchybar --set "$NAME" label="$wifi_name" label.drawing=on
+  sketchybar --set "$NAME" icon="$ICON" label="$CONNECTION" label.drawing=on
 fi

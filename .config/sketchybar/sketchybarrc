@@ -87,7 +87,7 @@ sketchybar --add bracket front_app_compartment front_app \
   --set front_app_compartment \
   background.color="$CLR_COMP_BG" \
   background.corner_radius=8 \
-  background.height=26 \
+  background.height=24 \
   background.border_color="$CLR_COMP_BORDER" \
   background.border_width=1 \
   background.drawing=on
@@ -107,8 +107,9 @@ sketchybar --add item battery right \
   --subscribe battery system_woke power_source_change
 
 sketchybar --add item net right \
-  --set net update_freq=120 icon=􀙇 script="$PLUGIN_DIR/wifi.sh" \
-  click_script="$PLUGIN_DIR/wifi.sh toggle net"
+  --set net update_freq=10 icon=􀙇 script="$PLUGIN_DIR/wifi.sh" \
+  click_script="$PLUGIN_DIR/wifi.sh toggle net" \
+  --subscribe net wifi_change
 
 # === RIGHT COMPARTMENT ===
 sketchybar --add bracket right_compartment clock volume battery net \
