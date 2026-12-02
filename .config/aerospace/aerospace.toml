@@ -202,9 +202,14 @@ ctrl-shift-5 = 'move-node-to-workspace --focus-follows-window 5'
 # ctrl-shift-z = 'move-node-to-workspace Z'
 
 # Asignación fija de Workspaces por monitor
-ctrl-f = 'layout floating tiling'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
+#ctrl-f = 'layout floating tiling'
+ctrl-f = '''exec-and-forget sh -c '
+  if [ "$(aerospace list-windows --focused --format "%{window-layout}")" = "floating" ]; then
+    aerospace layout tiling
+  else
+    aerospace layout floating && sleep 0.1 && open -g "raycast://extensions/raycast/window-management/reasonable-size"
+  fi
+' ''' # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
 alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
