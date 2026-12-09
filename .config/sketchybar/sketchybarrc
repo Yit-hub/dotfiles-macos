@@ -15,11 +15,12 @@ CLR_COMP_BORDER=0xff1c1c1c # Compartment border (RosePine)
 CLR_FG=0xfffaf9f6          # Foreground (RosePine)
 
 # === PADDING CONSTANTS
-BAR_PADDING=8   # Outer bar padding (use compartments for outer spacing)
-ITEM_PADDING=6  # Default horizontal padding between items
-ICON_PADDING=3  # Consistent icon inner padding (reduced from mixed 2/4 for tighter look)
-LABEL_PADDING=8 # Consistent label inner padding (unified from 4/2)
-COMP_PADDING=6  # Compartment outer padding (increased from bar-level 0 for breathing room)
+BAR_PADDING=8        # Outer bar padding (use compartments for outer spacing)
+ITEM_PADDING=6       # Default horizontal padding between items
+ICON_PADDING=3       # Consistent icon inner padding (reduced from mixed 2/4 for tighter look)
+LABEL_PADDING=8      # Consistent label inner padding (unified from 4/2)
+COMP_PADDING=6       # Compartment outer padding (increased from bar-level 0 for breathing room)
+RIGHT_ITEM_PADDING=2 # Tighter horizontal spacing between items in the right island
 
 # === BAR (No outer padding; defer to compartments) ===
 sketchybar --bar display=all autohide=off sticky=on position=top height=32 blur_radius=0 color="$CLR_BG" padding_left="$BAR_PADDING" padding_right="$BAR_PADDING"
@@ -94,25 +95,39 @@ sketchybar --add bracket front_app_compartment front_app \
 
 # === RIGHT SIDE ITEMS ===
 sketchybar --add item clock right \
-  --set clock update_freq=10 icon=􀐫 script="$PLUGIN_DIR/clock.sh" label.padding_right="$COMP_PADDING"
+  --set clock update_freq=10 icon=􀐫 script="$PLUGIN_DIR/clock.sh" \
+  label.padding_right="$COMP_PADDING" \
+  padding_left="$RIGHT_ITEM_PADDING" padding_right="$RIGHT_ITEM_PADDING"
 
 sketchybar --add item volume right \
   --set volume script="$PLUGIN_DIR/volume.sh" \
+  padding_left="$RIGHT_ITEM_PADDING" padding_right="$RIGHT_ITEM_PADDING" \
   click_script="$PLUGIN_DIR/volume.sh toggle volume" \
   --subscribe volume volume_change
 
+# Keyboard layout sits between the battery and the volume item in the UI.
+# Right-side items are laid out in reverse add order.
+sketchybar --add item keyboard_layout right \
+  --set keyboard_layout drawing=off \
+  update_freq=5 \
+  padding_left="$RIGHT_ITEM_PADDING" padding_right="$RIGHT_ITEM_PADDING" \
+  script="$PLUGIN_DIR/keyboard_layout.sh" \
+  click_script="$PLUGIN_DIR/keyboard_layout.sh cycle keyboard_layout"
+
 sketchybar --add item battery right \
   --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
+  padding_left="$RIGHT_ITEM_PADDING" padding_right="$RIGHT_ITEM_PADDING" \
   click_script="$PLUGIN_DIR/battery.sh toggle battery" \
   --subscribe battery system_woke power_source_change
 
 sketchybar --add item net right \
   --set net update_freq=10 icon=􀙇 script="$PLUGIN_DIR/wifi.sh" \
+  padding_left="$RIGHT_ITEM_PADDING" padding_right="$RIGHT_ITEM_PADDING" \
   click_script="$PLUGIN_DIR/wifi.sh toggle net" \
   --subscribe net wifi_change
 
 # === RIGHT COMPARTMENT ===
-sketchybar --add bracket right_compartment clock volume battery net \
+sketchybar --add bracket right_compartment clock volume keyboard_layout battery net \
   --set right_compartment \
   background.color="$CLR_COMP_BG" \
   background.corner_radius=8 \
